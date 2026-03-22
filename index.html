@@ -1,0 +1,250 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+<title>90 שניות בממ"ד — מדריך מורחב להורים</title>
+<style>
+  :root{
+    --bg1:#fff7ed; --bg2:#e0f2fe; --card:#ffffff; --ink:#1e293b; --muted:#475569;
+    --blue:#38bdf8; --teal:#14b8a6; --yellow:#f59e0b; --red:#ef4444; --soft:#f8fafc;
+    --shadow:0 10px 24px rgba(15,23,42,.08);
+  }
+  *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+  html,body{height:100%;margin:0}
+  body{font-family:Arial,Helvetica,sans-serif;background:linear-gradient(180deg,var(--bg1),var(--bg2));color:var(--ink);overflow-y:auto}
+  .container{max-width:860px;margin:auto;min-height:100vh;padding:16px 16px 120px}
+  .hero,.card{background:var(--card);border-radius:20px;box-shadow:var(--shadow)}
+  .hero{padding:20px;margin-bottom:14px;background:linear-gradient(135deg,#ffffff 0%,#fff7ed 45%,#ecfeff 100%)}
+  .title{font-size:32px;font-weight:900;margin:0 0 8px;line-height:1.15}
+  .lead{color:var(--muted);line-height:1.85;font-size:17px}
+  .card{padding:18px;margin-bottom:12px}
+  .row{display:flex;gap:8px;flex-wrap:wrap}
+  .age{background:#f1f5f9;color:#0f172a}
+  .age.active{outline:3px solid var(--blue)}
+  button{padding:12px 14px;border:none;border-radius:12px;margin-top:10px;cursor:pointer;font-weight:800;font-size:16px}
+  .primary{background:var(--blue);color:white}
+  .secondary{background:var(--teal);color:white}
+  .ghost{background:#e2e8f0;color:#0f172a}
+  .danger{background:var(--red);color:white}
+  .timer{font-size:34px;font-weight:900;margin-bottom:10px}
+  .subTitle{font-size:24px;font-weight:900;margin:0 0 10px}
+  .stage{background:var(--soft);border-right:6px solid var(--blue);padding:14px;border-radius:14px;margin-bottom:10px}
+  .stage.active{background:#e0f2fe;border-right-color:var(--teal)}
+  .note{background:#fef3c7;padding:12px;border-radius:12px;margin-top:10px;line-height:1.85}
+  .warn{background:#fee2e2;padding:12px;border-radius:12px;margin-top:10px;line-height:1.85}
+  .why{background:#ecfeff;padding:12px;border-radius:12px;margin-top:10px;line-height:1.85}
+  details{margin-top:10px;background:white;border-radius:12px;padding:12px;box-shadow:0 2px 8px rgba(15,23,42,.05)}
+  summary{cursor:pointer;font-weight:900;color:#0f172a}
+  .spacer{height:90px}
+  .tag{display:inline-block;font-size:13px;font-weight:900;background:#e0f2fe;color:#075985;padding:6px 10px;border-radius:999px;margin-bottom:10px}
+  .sos{position:fixed;left:14px;bottom:14px;z-index:10;box-shadow:var(--shadow)}
+</style>
+</head>
+<body>
+<div class="container">
+  <div class="hero">
+    <div class="tag">גרסה מלאה • מורחבת • מכוונת</div>
+    <div class="title">90 שניות בממ"ד</div>
+    <div class="lead">
+      זה מדריך לרגע האמיתי: אזעקה, הילד מפחד, לפעמים גם בן/בת הזוג בלחץ, ואין זמן לחשוב.
+      כאן מקבלים הכוונה ברורה לפי גיל הילד, עם הסבר מפורט מה עושים, איך עושים, ולמה זה עוזר עכשיו.
+    </div>
+  </div>
+
+  <div id="home" class="card">
+    <div class="subTitle">בחרו מצב עבודה</div>
+    <div class="lead"><b>מצב מהיר</b> מיועד לאזעקה עצמה. <b>מצב מלא</b> מיועד להכנה מראש או לשימוש בזמן אמת אם צריך יותר הכוונה.</div>
+    <div class="row">
+      <button class="secondary" onclick="quickMode()">⚡ מצב מהיר — מסך אחד</button>
+      <button class="primary" onclick="start()">🧠 מצב מלא — עם הכוונה מפורטת</button>
+    </div>
+    <div class="subTitle" style="margin-top:18px">בחרו גיל ילד/ה</div>
+    <div class="row">
+      <button class="age active" onclick="setAge('young', event)">2–5</button>
+      <button class="age" onclick="setAge('school', event)">6–10</button>
+      <button class="age" onclick="setAge('teen', event)">11–18</button>
+    </div>
+    <div class="why">
+      <b>למה גיל חשוב כאן?</b><br>
+      ילד בגיל רך צריך בעיקר גוף וקשר, ילד ביסודי צריך גם כיוון ברור ומשימה קטנה,
+      ומתבגר/ת צריך/ה נוכחות מכבדת בלי עומס דיבור.
+    </div>
+  </div>
+
+  <div id="view"></div>
+  <div class="spacer"></div>
+</div>
+
+<button class="sos danger" onclick="quickMode()">מצב מהיר</button>
+
+<script>
+let age='young';
+let t=90, timer=null;
+
+const data = {
+  young: {
+    title: 'גיל רך 2–5',
+    line: 'אני איתך. עכשיו נכנסים יחד.',
+    act: 'חיבוק / יד / נשימה יחד',
+    control: 'לפני שמדברים לילד — נשיפה ארוכה אחת, כתפיים רכות, קול איטי.',
+    partner: 'אחד מוביל פיזית למרחב המוגן, השני מחזיק קשר וקול רגוע.',
+    boom: 'שמענו בום. אנחנו במקום מוגן. אני איתך.',
+    expand: {
+      stage1: 'לקחת ביד או על הידיים, לזוז מיד, ולהגיד משפט אחד שחוזר על עצמו. לא לפתוח שיחה ארוכה.',
+      why1: 'כשהילד מוצף, עודף מילים רק מגדיל בלבול. הובלה פיזית וקול יציב נותנים ביטחון.',
+      stage2: 'להחזיק צמוד, להניח יד על הגב או הכתף, ולנשום בקול: פנימה... החוצה...',
+      why2: 'מגע עמוק וקצב קבוע עוזרים למערכת העצבים לרדת מעוררות גבוהה.',
+      stage3: 'להציע עוגן קטן: שמיכה, בובה, יד, או ישיבה צמודה.',
+      why3: 'המטרה היא לא להעלים פחד מיד, אלא לעזור לילד לעבור את הדקות האלה מוחזק.'
+    }
+  },
+  school: {
+    title: 'יסודי 6–10',
+    line: 'אנחנו במקום מוגן. ננשום יחד.',
+    act: 'ספירת נשימות / תשומת לב לבומים / משימה קטנה',
+    control: 'להאט את הקול, לא להעמיס הסברים, לא להיבהל בקול מהבומים.',
+    partner: 'אחד נותן תפקיד קטן לילד, השני משקף ביטחון: אנחנו כאן יחד.',
+    boom: 'בוא נשים לב — זה חזק או חלש? קרוב או רחוק?',
+    expand: {
+      stage1: 'להכניס למרחב המוגן ולתת כיוון ברור: עכשיו יושבים כאן, מחזיקים יד, ונושמים.',
+      why1: 'כיוון ברור מוריד כאוס. הילד יודע מה עושים במקום להישאר רק בתוך הפחד.',
+      stage2: 'לתת משימה קטנה: לספור 3 נשימות, להחזיק כרית, או לשים לב אם הבום היה חזק/חלש.',
+      why2: 'משימה פשוטה מחזירה תחושת שליטה ועוזרת למוח לעבור מפאניקה להתבוננות.',
+      stage3: 'להחזיר בחירה קטנה: איפה לשבת, ליד מי, אם לשתות מים.',
+      why3: 'בחירה קטנה בתוך מצב גדול מחזירה מסוגלות ומקטינה חוסר אונים.'
+    }
+  },
+  teen: {
+    title: 'מתבגר/ת 11–18',
+    line: 'אני איתך. לא חייבים לדבר.',
+    act: 'בחירה קטנה: לשבת / מים / נשימה / שקט',
+    control: 'לא לפרש שתיקה או עצבנות כחוצפה. קודם זו תגובת לחץ.',
+    partner: 'נוכחות שקטה, בלי ויכוח ובלי עומס דיבור.',
+    boom: 'לא חייבים לדבר. רק נעבור את זה יחד. אם בא לך — נשים לב אם זה קרוב או רחוק.',
+    expand: {
+      stage1: 'להיכנס למרחב המוגן בלי להיגרר לדיון. לא בטון מפקד, ולא בטון מתיילד.',
+      why1: 'גם מתבגרים צריכים מסגרת ברורה בזמן חירום, אבל בלי לפגוע בכבוד שלהם.',
+      stage2: 'להציע בחירה קטנה במקום לכפות: מים, ישיבה, שקט, נשימה אחת יחד.',
+      why2: 'בחירה שומרת על תחושת אוטונומיה, שהיא קריטית במיוחד בגיל הזה.',
+      stage3: 'לשדר נוכחות שקטה: אני פה. לא לחפור ולא להכריח שיחה בזמן האזעקה.',
+      why3: 'קרבה לא חודרנית מורידה בדידות בלי להגביר התנגדות.'
+    }
+  }
+};
+
+function setAge(a,e){
+  age = a;
+  document.querySelectorAll('.age').forEach(b=>b.classList.remove('active'));
+  if(e && e.target) e.target.classList.add('active');
+}
+
+function start(){
+  t = 90;
+  if(timer) clearInterval(timer);
+  renderFull();
+  window.scrollTo({top:0,behavior:'smooth'});
+  timer = setInterval(()=>{
+    t--;
+    update();
+    if(t<=0) clearInterval(timer);
+  },1000);
+}
+
+function update(){
+  const el=document.getElementById('timer');
+  if(el) el.innerText=t;
+  const stages=document.querySelectorAll('.stage');
+  stages.forEach(s=>s.classList.remove('active'));
+  if(t>60) stages[0] && stages[0].classList.add('active');
+  else if(t>30) stages[1] && stages[1].classList.add('active');
+  else stages[2] && stages[2].classList.add('active');
+}
+
+function block(title, doText, whyText){
+  return `<details><summary>${title}</summary><div style="margin-top:10px"><b>איך עושים בפועל:</b><br>${doText}</div><div class="why"><b>למה זה עוזר עכשיו:</b><br>${whyText}</div></details>`;
+}
+
+function renderFull(){
+  const d=data[age];
+  document.getElementById('home').style.display='none';
+  document.getElementById('view').innerHTML = `
+    <div class="card">
+      <div class="subTitle" style="font-size:26px">${d.title}</div>
+      <div class="timer" id="timer">${t}</div>
+      <div class="lead">זה הרצף המלא לרגע האזעקה: הילד, ההורה עם עצמו, ובני הזוג זה מול זה.</div>
+
+      <div class="stage active">
+        <b>0–30 שניות | קודם בטיחות וקשר</b><br>
+        <div style="margin-top:6px"><b>מה אומרים:</b> ${d.line}</div>
+        ${block('הרחבה: מה עושים בדיוק בשלב הזה?', d.expand.stage1, d.expand.why1)}
+      </div>
+
+      <div class="stage">
+        <b>30–60 שניות | מורידים הצפה</b><br>
+        <div style="margin-top:6px"><b>מה עושים:</b> ${d.act}</div>
+        ${block('הרחבה: איך עושים את זה בפועל?', d.expand.stage2, d.expand.why2)}
+      </div>
+
+      <div class="stage">
+        <b>60–90 שניות | מחזירים שליטה קטנה</b><br>
+        <div style="margin-top:6px"><b>מה המטרה:</b> כיוון קטן ורצף</div>
+        ${block('הרחבה: איך מחזירים תחושת שליטה?', d.expand.stage3, d.expand.why3)}
+      </div>
+
+      <div class="note">
+        <b>איך לעבוד עם הבומים בזמן אמת</b><br>
+        ${d.boom}
+        ${block('הרחבה: איך להשתמש בסקרנות פיזיולוגית?', 'להפנות את תשומת הלב לפרטים פשוטים: חזק/חלש, קרוב/רחוק, רציף/מקוטע. לא צריך תשובה מושלמת.', 'המעבר להתבוננות בפרטים עוזר למוח לזוז מפאניקה מוחלטת למשהו מעט יותר מאורגן ונסבל.')}
+      </div>
+
+      <div class="card" style="padding:14px;margin-top:10px;background:#f8fafc">
+        <h3 style="margin:0 0 8px">מה ההורה עושה עם עצמו באזעקה?</h3>
+        <div class="lead">${d.control}</div>
+        ${block('הרחבה: איך ההורה מווסת את עצמו בפועל?', 'לעצור לשנייה, לנשוף ארוך, לשחרר לסת וכתפיים, ולהחליט מראש על משפט אחד בלבד.', 'הילד קורא את מערכת העצבים של ההורה. הקול, הקצב והפנים של ההורה משפיעים עליו מאוד.')}
+      </div>
+
+      <div class="card" style="padding:14px;margin-top:10px;background:#f8fafc">
+        <h3 style="margin:0 0 8px">מה עושים מול בן/בת הזוג?</h3>
+        <div class="lead">${d.partner}</div>
+        ${block('הרחבה: איך לתאם בלי להסתבך?', 'חלוקת תפקידים פשוטה: אחד מוביל בטיחות, אחד מחזיק קשר. לא מתקנים אחד את השני מול הילד.', 'כששני ההורים משדרים כאוס או ויכוח, הילד מרגיש שהמערכת שמחזיקה אותו לא יציבה.')}
+      </div>
+
+      <div class="warn">
+        <b>מה לא לעשות בזמן הזה</b><br>
+        לא הרצאה. לא חדשות. לא אין מה לפחד. לא ויכוח בין ההורים. לא ניסיון לגרום לילד להפסיק לפחד מיד.
+      </div>
+
+      <button class="ghost" onclick="resetApp()">חזרה למסך הראשי</button>
+    </div>
+  `;
+}
+
+function quickMode(){
+  const d=data[age];
+  if(timer) clearInterval(timer);
+  document.getElementById('home').style.display='none';
+  document.getElementById('view').innerHTML = `
+    <div class="card">
+      <div class="subTitle" style="font-size:24px">מצב מהיר</div>
+      <div><b>משפט:</b> ${d.line}</div><br>
+      <div><b>פעולה:</b> ${d.act}</div><br>
+      <div><b>הורה לעצמו:</b> ${d.control}</div><br>
+      <div><b>בין ההורים:</b> ${d.partner}</div><br>
+      <div class="note"><b>בומים:</b> ${d.boom}</div>
+      <div class="warn">פחות מילים — יותר נוכחות, כיוון, וקול יציב.</div>
+      <button class="ghost" onclick="resetApp()">חזרה למסך הראשי</button>
+    </div>
+  `;
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+
+function resetApp(){
+  if(timer) clearInterval(timer);
+  document.getElementById('home').style.display='block';
+  document.getElementById('view').innerHTML='';
+  window.scrollTo({top:0,behavior:'smooth'});
+}
+</script>
+</body>
+</html>
